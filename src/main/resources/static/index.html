@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>The Coffee Shop Barista Dilemma</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1f2937, #4b5563);
+            color: #fff;
+        }
+
+        /* HEADER */
+        header {
+            background: #111827;
+            padding: 18px;
+            font-size: 22px;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        /* CARD STYLE */
+        .card {
+            background: #f9fafb;
+            color: #111;
+            width: 380px;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+
+        /* TITLE */
+        .card h2 {
+            margin-top: 0;
+            color: #111827;
+        }
+
+        /* INPUTS */
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            margin-top: 10px;
+        }
+
+        /* BUTTON */
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        /* TIME BOX */
+        .time-box {
+            margin-top: 12px;
+            padding: 10px;
+            background: #e0f2fe;
+            border-radius: 8px;
+            color: #0c4a6e;
+            font-weight: bold;
+        }
+
+        /* STATS */
+        .stats-box {
+            background: #f3f4f6;
+            padding: 12px;
+            border-radius: 8px;
+            height: 170px;
+            overflow-y: auto;
+            font-size: 14px;
+            color: #111827;
+            white-space: pre-line;
+        }
+
+        /* CHECKBOX */
+        label {
+            display: block;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>☕ The Coffee Shop Barista Dilemma</header>
+
+<div class="container">
+
+    <!-- ORDER SECTION -->
+    <div class="card">
+        <h2>Place New Order</h2>
+
+        <select id="drink" onchange="updateTime()">
+            <option value="Cold Brew">Cold Brew</option>
+            <option value="Espresso">Espresso</option>
+            <option value="Americano">Americano</option>
+            <option value="Cappuccino">Cappuccino</option>
+            <option value="Latte">Latte</option>
+            <option value="Mocha">Mocha</option>
+        </select>
+
+        <div class="time-box" id="prepTime">
+            Preparation Time: 1 minute
+        </div>
+
+        <label>
+            <input type="checkbox" id="regular">
+            Mark as Regular Customer
+        </label>
+
+        <button onclick="placeOrder()">Submit Order</button>
+    </div>
+
+    <!-- STATS SECTION -->
+    <div class="card">
+        <h2>Shop Activity Monitor</h2>
+        <button onclick="loadStats()">Refresh Data</button>
+
+        <div class="stats-box" id="stats">
+            No data loaded
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+    // drink prep times
+    const prepTimes = {
+        "Cold Brew": 1,
+        "Espresso": 2,
+        "Americano": 2,
+        "Cappuccino": 4,
+        "Latte": 4,
+        "Mocha": 6
+    };
+
+    function updateTime() {
+        const drink = document.getElementById("drink").value;
+        document.getElementById("prepTime").innerText =
+            "Preparation Time: " + prepTimes[drink] + " minute(s)";
+    }
+
+    function placeOrder() {
+        const drink = document.getElementById("drink").value;
+        const regular = document.getElementById("regular").checked;
+
+        fetch("/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                drinkType: drink,
+                regularCustomer: regular
+            })
+        })
+        .then(res => res.text())
+        .then(msg => alert(msg));
+    }
+
+    // 🔴 ONLY CHANGE DONE HERE
+    // Non-peak should appear first, Peak below it
+    function loadStats() {
+        fetch("/stats")
+            .then(res => res.text())
+            .then(data => {
+
+                // split backend response
+                const parts = data.split("PEAK HOURS");
+
+                if(parts.length === 2){
+                    document.getElementById("stats").innerText =
+                        "NON-PEAK HOURS\n\n" + parts[0] +
+                        "\n\n===========================\n\nPEAK HOURS\n\n" + parts[1];
+                } else {
+                    document.getElementById("stats").innerText = data;
+                }
+            });
+    }
+
+    updateTime();
+
+</script>
+
+</body>
+</html>
